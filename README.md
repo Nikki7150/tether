@@ -6,8 +6,8 @@ A tiny, always-on-top to-do list for you Mac. Tether lives on your screen as a s
 I am really forgetful when it comes to tasks or different things I remember that I want to do in the near future. Then, later, when i remember I wanted to do something, i can never remember what it was. So I was trying to figure out a way to make an app for MacOS that always stays on top like a picture-in-picture window, example a youtube video. So I did some research and found that Electron actually allows that with such simple add-ons to the creation of the "window" / app. 
 I wanted to keep it simple so I just made it a little todo list that sits on your screen but obviously we don't want it open all the time, covering things on our screen. So I thought to make it just a small orb showing the number of tasks left to do, and when clicked, it would expand and show all your tasks. You can also drag it around the screen and plop it wherever you want to. But you have to be careful because if you have stage manager turned on, it will not be able to plop down on the stage manager apps row on the left. 
 I also found out that I can make the app have a tray icon - the app icon on the top menu bar beside the time on MacOS. I added some of the basic options in there - Reset position of orb, toggling if you want the app to open when you login to MacBook, a button to open Settings inside the expanded orb, and a button to Quit the app. 
-The to do list logic was simple to make and making the app became easy after watching a few videos. Then came the time for persistence. I chose to use Zustand and local JSON to store all the tasks into a JSON file on your computer in the app file. But this file only stores the not completed tasks and the completed tasks that have not been deleted. The app has a feature where you can delete the tasks so the list doesn't get long but that also deletes it from the json file. Thats when I got the idea to add an optional sync to notion. 
-I did a lot of research and found an easy way to make it easy for users to connect their notion without any technical backgrounds. The steps are down below. You can go to the try icon and then settings to open a little input space inside the orb where you can paste the required codes and connect your app to a database in notion. Everytime you click on the sync button, it syncs the completed tasks to notion. This way, even if you delete the tasks in your app, they are backed up and saved in Notion! It only saved the completed tasks because I thought that was the best route to keep it clean. 
+The to do list logic was simple to make and making the app became easy after watching a few videos. Then came the time for persistence. I chose to use Zustand and local JSON to store all the tasks into a JSON file on your computer in the app data file. But this file only stores the not completed tasks and the completed tasks that have not been deleted. The app has a feature where you can delete the tasks so the list doesn't get long but that also deletes it from the json file. Thats when I got the idea to add an optional sync to notion. 
+I did a lot of research. Notion sync takes a few setup steps, which I explain below. Adding OAuth would make it much simpler, and that's on my future plans list.. The steps are down below. You can go to the try icon and then settings to open a little input space inside the orb where you can paste the required codes and connect your app to a database in notion. Everytime you click on the sync button, it syncs the completed tasks to notion. This way, even if you delete the tasks in your app, they are backed up and saved in Notion! It only saved the completed tasks because I thought that was the best route to keep it clean. 
 I also added one more small quirk the moment I found out about it on researching more into Electron. It is adding keyboard shortcuts. I chose to use the letter **T** because of the app name. 
 And thats it! I had a lot of fun since this was my very first electron app and I hope to make a bunch more since they are so fun to make! I hope you enjoy it too!
 
@@ -32,6 +32,16 @@ And thats it! I had a lot of fun since this was my very first electron app and I
 - Local JSON storage
 - Notion
 
+## Known limitations
+
+- **macOS only.** Tether was built and tested on a Mac with Apple Silicon. Windows and Linux are untested.
+- **Unsigned app.** macOS asks you to right-click and choose Open the first time, and it may ask for Keychain access again after you rebuild.
+- **Cmd+T is global.** While Tether is running, it takes priority over other apps' own Cmd+T (like "new tab" in a browser).
+- **Stage Manager.** The orb can't be placed over the Stage Manager strip on the left side of the screen.
+- **The orb doesn't remember where you left it.** After you quit or restart, it comes back at its default spot. Use **Reset Position** in the menu bar if you lose it.
+- **Notion setup is manual.** You need to create a token, copy a data source ID and use the exact column names. OAuth is planned to simplify this.
+- **Notion sync is one-way and one-time.** A completed task is sent once. Un-checking or deleting it later doesn't change or remove its Notion row, and syncing only runs while Tether is open.
+
 ## Future plans
 - add OAuth to make app accessible to all users to make notion sync integrations simpler
 
@@ -39,9 +49,10 @@ And thats it! I had a lot of fun since this was my very first electron app and I
 Follow these steps in order. Each step says what you should see when it worked.
 
 ### Prerequisites
-- A Mac
-- Node.js
+- A Mac - macOS only for now
+- Node.js - a current LTS, 22 or newer
 - Git
+- ``` dist/mac-arm64/ ```
 
 ### Install
 #### 1. Get the code
@@ -140,6 +151,18 @@ Everything is stored in `~/Library/Application Support/tether/`:
 - `notion.json` is your Notion connection, with the token encrypted
 - `tasks.corrupt<timestamp>.json` only appears if your task file was ever damaged. Tether saves a copy before starting fresh.
 To remove Tether completely, quit it, delete it from Applications, and delete that folder. If you used Notion sync, you can also revoke the token in Notion.
+
+## Troubleshooting
+
+**The build hangs at "signing".** macOS may be waiting on a hidden Keychain prompt. Press Ctrl+C and run:
+
+```bash
+CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --mac
+```
+
+**"Tether is damaged and can't be opened."** Run `xattr -cr /Applications/tether.app` and open it again.
+
+**Open at Login is greyed out.** It only works in the installed app, not in `npm run dev`.
 
 ## Project scripts
 ```bash
